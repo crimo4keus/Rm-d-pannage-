@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RM Dépannage – Devis Instantané</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Oswald:wght@400;500;700&display=swap');
+
+  :root {
+    --yellow: #F5C518;
+    --orange: #FF6A00;
+    --red: #E8001C;
+    --bg: #0a0a0a;
+    --card: #111111;
+    --card2: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #e0e0e0;
+    --muted: #666;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  header {
+    position: relative;
+    text-align: center;
+    padding: 50px 20px 30px;
+    border-bottom: 2px solid var(--yellow);
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,197,24,0.12) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  .header-inner { position: relative; z-index: 1; }
+
+  .logo-tag {
+    display: inline-block;
+    background: var(--yellow);
+    color: #000;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 4px;
+    padding: 4px 14px;
+    margin-bottom: 16px;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+  }
+
+  h1 .rm {
+    color: var(--yellow);
+    text-shadow: 0 0 20px rgba(245,197,24,0.6), 0 0 60px rgba(245,197,24,0.3), 3px 3px 0 var(--orange);
+  }
+
+  h1 .dep {
+    color: #fff;
+    display: block;
+    font-size: clamp(28px, 5vw, 52px);
+    letter-spacing: 8px;
+    text-shadow: 2px 2px 0 var(--red);
+  }
+
+  .header-sub {
+    margin-top: 14px;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .header-sub span { color: var(--yellow); }
+
+  .stars { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+  .star {
+    width: 28px; height: 28px;
+    background: var(--yellow);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    opacity: 0.15;
+    transition: opacity 0.3s;
+  }
+  .star.active { opacity: 1; filter: drop-shadow(0 0 6px rgba(245,197,24,0.8)); }
+
+  main { max-width: 820px; margin: 0 auto; padding: 40px 20px 60px; }
+
+  .steps { display: flex; gap: 0; margin-bottom: 40px; position: relative; }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 20px; left: 10%; right: 10%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .step { flex: 1; text-align: center; position: relative; z-index: 1; }
+  .step-num {
+    width: 40px; height: 40px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    background: var(--bg);
+    color: var(--muted);
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.3s;
+  }
+  .step.active .step-num { background: var(--yellow); color: #000; border-color: var(--yellow); box-shadow: 0 0 20px rgba(245,197,24,0.5); }
+  .step.done .step-num { background: var(--orange); color: #000; border-color: var(--orange); }
+  .step-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .step.active .step-label { color: var(--yellow); }
+  .step.done .step-label { color: var(--orange); }
+
+  .panel { display: none; animation: slideIn 0.3s ease; }
+  .panel.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .panel-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .panel-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--yellow), transparent); }
+
+  .vehicle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 30px; }
+  @media (min-width: 500px) { .vehicle-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .vehicle-card {
+    border: 2px solid var(--border);
+    background: var(--card);
+    padding: 20px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    position: relative;
+  }
+  .vehicle-card:hover { border-color: var(--yellow); background: #1c1a00; }
+  .vehicle-card.selected { border-color: var(--yellow); background: #1f1b00; box-shadow: 0 0 20px rgba(245,197,24,0.2); }
+  .vehicle-card.selected::before { content: '✓'; position: absolute; top: 6px; right: 12px; color: var(--yellow); font-size: 14px; font-weight: bold; }
+  .vehicle-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+  .vehicle-name { font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #fff; margin-bottom: 4px; }
+  .vehicle-price { font-size: 12px; color: var(--yellow); font-weight: 600; }
+
+  .panne-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (min-width: 500px) { .panne-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .panne-card {
+    border: 2px solid var(--border);
+    background: var(--card);
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .panne-card:hover { border-color: var(--orange); background: #1a0d00; }
+  .panne-card.selected { border-color: var(--orange); background: #1a0d00; box-shadow: 0 0 20px rgba(255,106,0,0.2); }
+  .panne-card.selected::before { content: '✓'; position: absolute; top: 6px; right: 10px; color: var(--orange); font-size: 13px; }
+  .panne-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .panne-name { font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #ccc; }
+  .panne-badge { margin-top: 6px; font-size: 11px; font-family: 'Oswald', sans-serif; font-weight: 700; color: var(--yellow); letter-spacing: 1px; }
+  .panne-special { border-color: rgba(245,197,24,0.2); }
+  .panne-special:hover { border-color: var(--yellow); }
+  .panne-special.selected { border-color: var(--yellow); }
+
+  .sub-section {
+    display: none;
+    margin-bottom: 20px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+  .sub-section.show { display: block; }
+  .sub-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .choice-card {
+    border: 2px solid var(--border);
+    background: var(--bg);
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #ccc;
+  }
+  .choice-card:hover { border-color: var(--yellow); background: #1c1a00; }
+  .choice-card.selected { border-color: var(--yellow); background: #1f1b00; box-shadow: 0 0 16px rgba(245,197,24,0.2); color: #fff; }
+  .choice-card.selected::before { content: '✓'; float: right; color: var(--yellow); }
+  .choice-card .choice-icon { font-size: 28px; display: block; margin-bottom: 8px; }
+  .choice-card .choice-label { font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+  .choice-card .choice-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .choice-card.orange-theme:hover { border-color: var(--orange); background: #1a0d00; }
+  .choice-card.orange-theme.selected { border-color: var(--orange); background: #1a0d00; box-shadow: 0 0 16px rgba(255,106,0,0.2); }
+  .choice-card.orange-theme.selected::before { color: var(--orange); }
+
+  .info-box {
+    background: rgba(255,106,0,0.1);
+    border: 1px solid rgba(255,106,0,0.4);
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .info-box-title { font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 2px; color: var(--orange); text-transform: uppercase; }
+  .info-box p { font-size: 13px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+
+  .distance-wrap { margin-bottom: 30px; }
+  .distance-label { font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: block; }
+  .distance-input-row { display: flex; align-items: center; gap: 16px; }
+  .distance-input-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 0;
+    outline: none;
+  }
+  .distance-input-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    background: var(--yellow);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(245,197,24,0.6);
+  }
+  .distance-val { font-family: 'Oswald', sans-serif; font-size: 28px; font-weight: 700; color: var(--yellow); min-width: 100px; text-align: right; text-shadow: 0 0 10px rgba(245,197,24,0.4); }
+  .distance-val span { font-size: 14px; color: var(--muted); }
+
+  .arrow-btn {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    color: var(--yellow);
+    font-size: 20px;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-family: 'Oswald', sans-serif;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .arrow-btn:hover {
+    background: var(--yellow);
+    color: #000;
+    border-color: var(--yellow);
+    box-shadow: 0 0 16px rgba(245,197,24,0.4);
+  }
+  .arrow-btn:active {
+    transform: scale(0.93);
+  }
+
+  .supplement-preview {
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .supplement-preview-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .supplement-preview-val { font-family: 'Oswald', sans-serif; font-size: 20px; color: var(--orange); }
+
+  .devis-box {
+    border: 2px solid var(--yellow);
+    background: var(--card);
+    padding: 30px;
+    position: relative;
+    margin-bottom: 30px;
+    clip-path: polygon(16px 0%, 100% 0%, calc(100% - 16px) 100%, 0% 100%);
+  }
+  .devis-box::before {
+    content: 'DEVIS';
+    position: absolute;
+    top: -1px; right: 40px;
+    background: var(--yellow);
+    color: #000;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 3px 14px;
+  }
+
+  .devis-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .devis-row:last-of-type { border-bottom: none; }
+  .devis-row .label { color: var(--muted); letter-spacing: 1px; }
+  .devis-row .value { font-family: 'Oswald', sans-serif; font-weight: 600; color: #fff; }
+  .devis-row .value.highlight { color: var(--orange); }
+
+  .devis-total { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--yellow); }
+  .devis-total .label { font-family: 'Oswald', sans-serif; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; color: var(--yellow); }
+  .devis-total .amount { font-family: 'Oswald', sans-serif; font-size: 42px; font-weight: 700; color: var(--yellow); text-shadow: 0 0 20px rgba(245,197,24,0.5), 2px 2px 0 var(--orange); }
+  .devis-total .amount span { font-size: 22px; }
+
+  .devis-note { font-size: 11px; letter-spacing: 1px; color: var(--muted); text-align: center; margin-top: 12px; }
+
+  .recap-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .recap-tag { background: var(--card2); border: 1px solid var(--border); padding: 6px 14px; font-size: 12px; letter-spacing: 1px; color: var(--muted); clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%); }
+  .recap-tag strong { color: var(--yellow); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Oswald', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    padding: 14px 32px; cursor: pointer; border: none; transition: all 0.2s;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  }
+  .btn-primary { background: var(--yellow); color: #000; }
+  .btn-primary:hover { background: #ffd700; box-shadow: 0 0 30px rgba(245,197,24,0.5); transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: var(--muted); border: 2px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--muted); color: #fff; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #ff1a35; box-shadow: 0 0 20px rgba(232,0,28,0.4); }
+  .btn-row { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+
+  .print-section { background: var(--card); border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; }
+  .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .print-field label { display: block; font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  .print-field input, .print-field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 10px 14px; font-family: 'Rajdhani', sans-serif; font-size: 15px; outline: none; transition: border-color 0.2s; }
+  .print-field input:focus, .print-field textarea:focus { border-color: var(--yellow); }
+
+  .alert { background: rgba(232,0,28,0.15); border: 1px solid var(--red); color: #ff6b6b; padding: 12px 18px; font-size: 13px; letter-spacing: 1px; margin-bottom: 20px; display: none; }
+  .alert.show { display: block; }
+
+  footer { border-top: 1px solid var(--border); text-align: center; padding: 24px 20px; font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  footer span { color: var(--yellow); }
+
+  .btn-whatsapp {
+    background: #25D366;
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+  .btn-whatsapp:hover {
+    background: #20b858;
+    box-shadow: 0 0 30px rgba(37,211,102,0.4);
+    transform: translateY(-1px);
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    body::before { display: none; }
+    header, .steps, .btn-row, footer { display: none; }
+    .devis-box { border-color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-tag">⚠ DÉPANNAGE 24H/24 ⚠</div>
+    <h1>
+      <span class="rm">RM</span>
+      <span class="dep">Dépannage</span>
+    </h1>
+    <p class="header-sub">Noisy-le-Sec · <span>Île-de-France</span> · Société DEPANN 2000</p>
+    <div class="stars">
+      <div class="star active" id="s1"></div>
+      <div class="star" id="s2"></div>
+      <div class="star" id="s3"></div>
+      <div class="star" id="s4"></div>
+      <div class="star" id="s5"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Véhicule</div></div>
+    <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">Panne</div></div>
+    <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Distance</div></div>
+    <div class="step" id="step4"><div class="step-num">4</div><div class="step-label">Devis</div></div>
+  </div>
+
+  <!-- PANEL 1 : VÉHICULE -->
+  <div class="panel active" id="panel1">
+    <div class="panel-title">Choisissez votre véhicule</div>
+    <div class="vehicle-grid">
+      <div class="vehicle-card" onclick="selectVehicle(this, 'Véhicule léger', 2.00)">
+        <span class="vehicle-icon">🚗</span>
+        <div class="vehicle-name">Véhicule léger</div>
+        <div class="vehicle-price">2,00 €/km</div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this, 'Monospace', 2.50)">
+        <span class="vehicle-icon">🚐</span>
+        <div class="vehicle-name">Monospace</div>
+        <div class="vehicle-price">2,50 €/km</div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this, 'Camionnette', 3.00)">
+        <span class="vehicle-icon">🚚</span>
+        <div class="vehicle-name">Camionnette</div>
+        <div class="vehicle-price">3,00 €/km</div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this, 'Camion', 3.50)">
+        <span class="vehicle-icon">🚛</span>
+        <div class="vehicle-name">Camion</div>
+        <div class="vehicle-price">3,50 €/km</div>
+      </div>
+    </div>
+    <div class="alert" id="alert1">⚠ Sélectionnez un type de véhicule pour continuer.</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- PANEL 2 : PANNE -->
+  <div class="panel" id="panel2">
+    <div class="panel-title">Type de panne</div>
+    <div class="panne-grid">
+      <div class="panne-card" onclick="selectPanne(this, 'Panne moteur', false)">
+        <span class="panne-icon">🔧</span>
+        <div class="panne-name">Panne moteur</div>
+      </div>
+      <div class="panne-card" onclick="selectPanne(this, 'Crevaison', false)">
+        <span class="panne-icon">🛞</span>
+        <div class="panne-name">Crevaison</div>
+      </div>
+      <div class="panne-card" onclick="selectPanne(this, 'Batterie HS', false)">
+        <span class="panne-icon">🔋</span>
+        <div class="panne-name">Batterie HS</div>
+      </div>
+      <div class="panne-card" onclick="selectPanne(this, 'Accident', false)">
+        <span class="panne-icon">💥</span>
+        <div class="panne-name">Accident</div>
+      </div>
+      <div class="panne-card panne-special" onclick="selectPanne(this, 'Clés perdues', true)">
+        <span class="panne-icon">🔑</span>
+        <div class="panne-name">Clés perdues</div>
+        <div class="panne-badge">+150 €</div>
+      </div>
+      <div class="panne-card" onclick="selectPanne(this, 'Autre panne', false)">
+        <span class="panne-icon">❓</span>
+        <div class="panne-name">Autre</div>
+      </div>
+    </div>
+
+    <!-- SECTION CLÉS PERDUES -->
+    <div class="sub-section" id="cles-section">
+      <div class="sub-title">🔑 Supplément clés perdues : +150 €</div>
+      <p style="font-size:13px;color:var(--muted);letter-spacing:1px;">Un forfait de 150 € est appliqué pour toute intervention liée à des clés perdues ou verrouillage de véhicule.</p>
+    </div>
+
+    <!-- ROUES BLOQUÉES — toujours visible après sélection d'une panne -->
+    <div class="sub-section" id="roues-section">
+      <div class="sub-title">🚨 Les roues sont-elles bloquées ?</div>
+      <div class="choice-grid">
+        <div class="choice-card orange-theme" id="roues-oui" onclick="selectRoues(true)">
+          <span class="choice-icon">🔒</span>
+          <div class="choice-label">Oui</div>
+          <div class="choice-note" style="color:var(--orange);">+150 €</div>
+        </div>
+        <div class="choice-card orange-theme" id="roues-non" onclick="selectRoues(false)">
+          <span class="choice-icon">✅</span>
+          <div class="choice-label">Non</div>
+          <div class="choice-note">Aucun supplément</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert" id="alert2">⚠ Sélectionnez un type de panne pour continuer.</div>
+    <div class="alert" id="alert2c">⚠ Précisez si les roues sont bloquées pour continuer.</div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Retour</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- PANEL 3 : DISTANCE -->
+  <div class="panel" id="panel3">
+    <div class="panel-title">Distance à parcourir</div>
+    <div class="distance-wrap">
+      <span class="distance-label">Faites glisser pour indiquer la distance</span>
+      <div class="distance-input-row">
+        <button class="arrow-btn" onclick="changeDistance(-1)">&#8592;</button>
+        <input type="range" id="distSlider" min="1" max="1500" value="10" oninput="updateDist(this)">
+        <button class="arrow-btn" onclick="changeDistance(1)">&#8594;</button>
+        <div class="distance-val"><span id="distVal">10</span> <span>km</span></div>
+      </div>
+    </div>
+
+    <div class="supplement-preview">
+      <div class="supplement-preview-label">Supplément plateau inclus</div>
+      <div class="supplement-preview-val" id="supp-text"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Retour</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Calculer le devis →</button>
+    </div>
+  </div>
+
+  <!-- PANEL 4 : DEVIS -->
+  <div class="panel" id="panel4">
+    <div class="panel-title">Votre devis estimatif</div>
+
+    <div class="recap-bar">
+      <div class="recap-tag">Véhicule : <strong id="r-vehicule">—</strong></div>
+      <div class="recap-tag">Panne : <strong id="r-panne">—</strong></div>
+      <div class="recap-tag">Distance : <strong id="r-dist">—</strong></div>
+    </div>
+
+    <!-- INFOS CLIENT -->
+    <div style="margin-bottom:24px;">
+      <div class="panel-title" style="margin-bottom:16px;">Informations client</div>
+      <div class="print-section" style="padding:20px;">
+        <div class="print-grid">
+          <div class="print-field">
+            <label>Nom complet</label>
+            <input type="text" id="clientNom" placeholder="Ex: Jean Dupont">
+          </div>
+          <div class="print-field">
+            <label>Téléphone</label>
+            <input type="tel" id="clientTel" placeholder="06 00 00 00 00">
+          </div>
+          <div class="print-field" style="grid-column:1/-1">
+            <label>Adresse d'intervention</label>
+            <input type="text" id="clientAdresse" placeholder="Numéro, rue, ville">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="devis-box">
+      <div class="devis-row">
+        <span class="label">Tarif kilométrique</span>
+        <span class="value" id="d-km">—</span>
+      </div>
+      <div class="devis-row">
+        <span class="label">Distance</span>
+        <span class="value" id="d-dist">—</span>
+      </div>
+      <div class="devis-row">
+        <span class="label">Coût déplacement</span>
+        <span class="value" id="d-deplacement">—</span>
+      </div>
+      <div class="devis-row">
+        <span class="label">Supplément plateau</span>
+        <span class="value highlight" id="d-supplement">—</span>
+      </div>
+      <div class="devis-row" id="row-cles" style="display:none;">
+        <span class="label">Supplément clés perdues</span>
+        <span class="value highlight">150,00 €</span>
+      </div>
+      <div class="devis-row" id="row-roues" style="display:none;">
+        <span class="label">Supplément roues bloquées</span>
+        <span class="value highlight">150,00 €</span>
+      </div>
+      <div class="devis-total">
+        <span class="label">TOTAL ESTIMÉ</span>
+        <span class="amount" id="d-total">—<span> €</span></span>
+      </div>
+    </div>
+
+    <div class="devis-note">* Devis indicatif hors taxes · Sous réserve de diagnostic sur place · TVA non applicable selon art. 293B du CGI</div>
+
+    <div style="margin-top:30px;" class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Modifier</button>
+      <button class="btn btn-danger" onclick="resetAll()">✕ Nouveau devis</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Imprimer</button>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button class="btn btn-whatsapp" style="width:100%;" onclick="envoyerWhatsApp()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Envoyer le devis par WhatsApp
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>RM Dépannage · <span>Société DEPANN 2000</span> · Noisy-le-Sec 93130 · Disponible <span>24h/24 — 7j/7</span></p>
+</footer>
+
+<script>
+  let state = {
+    vehicule: null,
+    vehiculePrice: 0,
+    panne: null,
+    panneSupCles: false,
+    rouesBloquees: null,
+    distance: 10,
+    step: 1
+  };
+
+  function updateDist(el) {
+    const val = parseInt(el.value);
+    state.distance = val;
+    document.getElementById('distVal').textContent = val;
+    const pct = ((val - 1) / 1499) * 100;
+    el.style.background = `linear-gradient(to right, var(--yellow) 0%, var(--yellow) ${pct}%, var(--border) ${pct}%, var(--border) 100%)`;
+    document.getElementById('supp-text').textContent = getSuplement(val) + ' €';
+    updateStars();
+  }
+
+  function getSuplement(km) {
+    if (km < 5)   return 30;
+    if (km <= 15) return 50;
+    if (km <= 80) return 80;
+    return 120;
+  }
+
+  function updateStars() {
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('s' + i).classList.toggle('active', i <= state.step);
+    }
+  }
+
+  function selectVehicle(el, name, price) {
+    document.querySelectorAll('.vehicle-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.vehicule = name;
+    state.vehiculePrice = price;
+    document.getElementById('alert1').classList.remove('show');
+  }
+
+  // panneSupCles : si clés perdues (+150€)
+  function selectPanne(el, name, hasClesSup) {
+    document.querySelectorAll('.panne-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.panne = name;
+    state.panneSupCles = hasClesSup;
+
+    // Reset roues
+    state.rouesBloquees = null;
+    document.getElementById('roues-oui').classList.remove('selected');
+    document.getElementById('roues-non').classList.remove('selected');
+
+    // Toujours afficher la section clés si besoin, et roues
+    document.getElementById('cles-section').classList.toggle('show', hasClesSup);
+    document.getElementById('roues-section').classList.add('show');
+
+    document.getElementById('alert2').classList.remove('show');
+    document.getElementById('alert2c').classList.remove('show');
+  }
+
+  function selectRoues(bloque) {
+    state.rouesBloquees = bloque;
+    document.getElementById('roues-oui').classList.toggle('selected', bloque === true);
+    document.getElementById('roues-non').classList.toggle('selected', bloque === false);
+    document.getElementById('alert2c').classList.remove('show');
+  }
+
+  function goStep(n) {
+    // Validations
+    if (n === 2 && !state.vehicule) {
+      document.getElementById('alert1').classList.add('show');
+      return;
+    }
+    if (n === 3) {
+      if (!state.panne) {
+        document.getElementById('alert2').classList.add('show');
+        return;
+      }
+      if (state.rouesBloquees === null) {
+        document.getElementById('alert2c').classList.add('show');
+        return;
+      }
+    }
+    if (n === 4) buildDevis();
+
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel' + n).classList.add('active');
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.remove('active', 'done');
+      if (i + 1 < n) s.classList.add('done');
+      if (i + 1 === n) s.classList.add('active');
+    });
+    state.step = n;
+    updateStars();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildDevis() {
+    const km = state.distance;
+    const priceKm = state.vehiculePrice;
+    const deplacement = km * priceKm;
+    const supplement = getSuplement(km);
+
+    const supCles = state.panneSupCles ? 150 : 0;
+    const supRoues = (state.rouesBloquees === true) ? 150 : 0;
+
+    const total = deplacement + supplement + supCles + supRoues;
+
+    // Recap
+    document.getElementById('r-vehicule').textContent = state.vehicule;
+    document.getElementById('r-panne').textContent = state.panne;
+    document.getElementById('r-dist').textContent = km + ' km';
+
+    // Lignes devis
+    document.getElementById('d-km').textContent = priceKm.toFixed(2) + ' €/km';
+    document.getElementById('d-dist').textContent = km + ' km';
+    document.getElementById('d-deplacement').textContent = deplacement.toFixed(2) + ' €';
+    document.getElementById('d-supplement').textContent = supplement + ' €';
+
+    // Ligne clés
+    document.getElementById('row-cles').style.display = supCles > 0 ? 'flex' : 'none';
+    // Ligne roues
+    document.getElementById('row-roues').style.display = supRoues > 0 ? 'flex' : 'none';
+
+    document.getElementById('d-total').innerHTML = total.toFixed(2) + '<span> €</span>';
+  }
+
+  function envoyerWhatsApp() {
+    // ⚠️ REMPLACEZ par votre numéro WhatsApp (format international, sans + ni espaces)
+    const VOTRE_NUMERO = '33759085593';
+
+    const km = state.distance;
+    const priceKm = state.vehiculePrice;
+    const deplacement = km * priceKm;
+    const supplement = getSuplement(km);
+    const supCles = state.panneSupCles ? 150 : 0;
+    const supRoues = state.rouesBloquees ? 150 : 0;
+    const total = deplacement + supplement + supCles + supRoues;
+
+    const nom     = document.getElementById('clientNom').value || 'Non renseigné';
+    const tel     = document.getElementById('clientTel').value || 'Non renseigné';
+    const adresse = document.getElementById('clientAdresse').value || 'Non renseignée';
+
+    const lignes = [
+      '🚨 *NOUVEAU DEVIS — RM Dépannage*',
+      '',
+      '👤 *Client*',
+      `• Nom : ${nom}`,
+      `• Tél : ${tel}`,
+      `• Adresse : ${adresse}`,
+      '',
+      '🚗 *Intervention*',
+      `• Véhicule : ${state.vehicule}`,
+      `• Panne : ${state.panne}`,
+      `• Roues bloquées : ${state.rouesBloquees ? 'Oui' : 'Non'}`,
+      `• Distance : ${km} km`,
+      '',
+      '💰 *Détail du devis*',
+      `• Déplacement (${priceKm}€/km × ${km}km) : ${deplacement.toFixed(2)} €`,
+      `• Supplément plateau : ${supplement} €`,
+      supCles > 0 ? `• Supplément clés perdues : ${supCles} €` : null,
+      supRoues > 0 ? `• Supplément roues bloquées : ${supRoues} €` : null,
+      '',
+      `✅ *TOTAL ESTIMÉ : ${total.toFixed(2)} €*`,
+      '',
+      '_Devis indicatif · Sous réserve de diagnostic sur place_'
+    ].filter(l => l !== null).join('\n');
+
+    const url = `https://wa.me/${VOTRE_NUMERO}?text=${encodeURIComponent(lignes)}`;
+    window.open(url, '_blank');
+  }
+
+  function resetAll() {
+    state = { vehicule: null, vehiculePrice: 0, panne: null, panneSupCles: false, rouesBloquees: null, distance: 10, step: 1 };
+    document.querySelectorAll('.vehicle-card, .panne-card, .choice-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('cles-section').classList.remove('show');
+    document.getElementById('roues-section').classList.remove('show');
+    document.getElementById('distSlider').value = 10;
+    document.getElementById('clientNom').value = '';
+    document.getElementById('clientTel').value = '';
+    document.getElementById('clientAdresse').value = '';
+    updateDist(document.getElementById('distSlider'));
+    goStep(1);
+  }
+
+  function changeDistance(delta) {
+    const slider = document.getElementById('distSlider');
+    const newVal = Math.min(1500, Math.max(1, parseInt(slider.value) + delta));
+    slider.value = newVal;
+    updateDist(slider);
+  }
+
+  // Init
+  updateDist(document.getElementById('distSlider'));
+</script>
+</body>
+</html>
